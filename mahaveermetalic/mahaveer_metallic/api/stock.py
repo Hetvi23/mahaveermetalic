@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 
 @frappe.whitelist()
@@ -158,10 +159,12 @@ def create_po_for_order(sales_order, qty_kg=0, rate=0, supplier=None, clamp_to_s
 
 	if qty <= 0:
 		if existing:
+			require_admin(_("remove a saved purchase order"))
 			frappe.delete_doc("MM Purchase Order", existing, ignore_permissions=True)
 		return {"po": None, "qty": 0}
 
 	if existing:
+		require_admin(_("change a saved purchase order"))
 		po = frappe.get_doc("MM Purchase Order", existing)
 		po.qty_kg = qty
 		po.rate = float(rate or 0)
@@ -267,6 +270,7 @@ def sync_shortage_pos(sales_order, lines=None, clamp_to_shortage=1):
 	# submitted was removed from `wanted` above, so its draft — if any — is untouched here.
 	for e in existing:
 		if e.so_item not in wanted and e.so_item not in submitted:
+			require_admin(_("remove a saved purchase order"))
 			frappe.delete_doc("MM Purchase Order", e.name, ignore_permissions=True)
 			removed.append(e.name)
 
@@ -274,6 +278,12 @@ def sync_shortage_pos(sales_order, lines=None, clamp_to_shortage=1):
 		it = w["item"]
 		if so_item in by_item:
 			po = frappe.get_doc("MM Purchase Order", by_item[so_item])
+			# Raising the first purchase orders is a new entry; changing one already saved
+			# is Admin's (Hetvi, 2026-12-05).
+			if (round(float(po.qty_kg or 0), 3), round(float(po.rate or 0), 2), po.supplier or None) != (
+				round(float(w["qty"] or 0), 3), round(float(w["rate"] or 0), 2), w["supplier"] or None
+			):
+				require_admin(_("change a saved purchase order"))
 			po.qty_kg, po.rate, po.supplier = w["qty"], w["rate"], w["supplier"]
 			po.color, po.cut, po.so_item = it.color_name, it.cut, it.name
 			po.save(ignore_permissions=True)
@@ -406,6 +416,7 @@ def create_purchase_order_from_so(sales_order, full=0):
 			qty = lot_qty
 		existing = frappe.db.get_value("MM Purchase Order", {"so_item": it.name}, "name")
 		if existing:
+			require_admin(_("change a saved purchase order"))
 			po = frappe.get_doc("MM Purchase Order", existing)
 			po.qty_kg = qty
 			po.save(ignore_permissions=True)

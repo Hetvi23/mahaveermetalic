@@ -10,6 +10,7 @@ import {
 import { Search, Trash2, X } from "lucide-react";
 import type { DocRegistryEntry } from "@/config/registry";
 import { extractErrorMessage } from "@/utils/frappeError";
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 import { DocFields, buildPayload, validatePayload, emptyChildRow } from "./DocFormPage";
 import type { ChildRow } from "@/components/ChildTableEditor";
 
@@ -34,6 +35,8 @@ function blankChildren(meta: DocRegistryEntry): Record<string, ChildRow[]> {
  */
 export default function MasterWorkspace({ meta }: { meta: DocRegistryEntry }) {
   const [selected, setSelected] = useState<string | null>(null);
+  // A saved master is Admin's to change or delete (Hetvi, 2026-12-05); Add stays open.
+  const viewOnly = !!selected && !isAdmin();
   const [values, setValues] = useState<Record<string, unknown>>(() => blankValues(meta));
   const [children, setChildren] = useState<Record<string, ChildRow[]>>(() => blankChildren(meta));
   const [formError, setFormError] = useState<string | null>(null);
@@ -158,7 +161,7 @@ export default function MasterWorkspace({ meta }: { meta: DocRegistryEntry }) {
         {/* LEFT — entry / edit form */}
         <section className="mm-card mm-ws-form">
           <div className="mm-ws-form-head">
-            <h2 className="mm-panel-title">{selected ? "Editing record" : "Add new"}</h2>
+            <h2 className="mm-panel-title">{selected ? (viewOnly ? "Record" : "Editing record") : "Add new"}</h2>
             {selected && (
               <button type="button" className="mm-btn-secondary mm-btn-compact" onClick={resetToNew} title="Close edit — back to add new">
                 <X size={14} /> Close
@@ -167,6 +170,7 @@ export default function MasterWorkspace({ meta }: { meta: DocRegistryEntry }) {
           </div>
 
           {formError && <p className="mm-error">{formError}</p>}
+          {viewOnly && <p className="mm-muted" style={{ margin: "0 0 0.6rem" }}>View only. {ADMIN_ONLY}.</p>}
 
           <DocFields
             meta={meta}
@@ -174,16 +178,18 @@ export default function MasterWorkspace({ meta }: { meta: DocRegistryEntry }) {
             setField={setField}
             childRows={children}
             setChildRows={setChildren}
-            readOnlyForm={false}
+            readOnlyForm={viewOnly}
             docstatus={0}
             compact
           />
 
           <div className="mm-ws-form-actions">
-            <button type="button" className="mm-btn-primary" disabled={busy} onClick={() => void onSave()}>
-              {busy ? "Saving…" : selected ? "Save changes" : "Add"}
-            </button>
-            {selected && (
+            {!viewOnly && (
+              <button type="button" className="mm-btn-primary" disabled={busy} onClick={() => void onSave()}>
+                {busy ? "Saving…" : selected ? "Save changes" : "Add"}
+              </button>
+            )}
+            {selected && !viewOnly && (
               <button type="button" className="mm-btn-danger" disabled={busy} onClick={() => void onDelete()}>
                 <Trash2 size={14} /> Delete
               </button>

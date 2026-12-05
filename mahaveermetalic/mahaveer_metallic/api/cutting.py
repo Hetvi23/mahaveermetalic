@@ -20,6 +20,7 @@ import json
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 
 def _party_name(party):
@@ -416,6 +417,7 @@ def _merge_by_lot(rows):
 @frappe.whitelist()
 def set_cutting_status(cutting, status):
 	"""Edit a cutting's status from the list (Draft / Open / In Progress / Completed)."""
+	require_admin(_("change a cutting's status"))
 	valid = ["Draft", "Open", "In Progress", "Completed"]
 	if status not in valid:
 		frappe.throw(_("Invalid status {0}.").format(status))

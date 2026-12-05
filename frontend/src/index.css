@@ -3876,3 +3876,32 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .mm-table tbody tr.mm-brp-row:focus td { background: var(--mm-accent-bg); }
 .mm-table tbody tr.mm-brp-row:focus td:first-child { box-shadow: inset 3px 0 0 var(--mm-accent); }
 .mm-brp-row-doc { cursor: pointer; }
+
+/* "A new version of the app is ready" (components/AppUpdateBanner). Above the mobile tab
+   bar, clear of the toasts in the corner. */
+.mm-update {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 1300;
+  display: flex; align-items: center; gap: 0.6rem;
+  max-width: calc(100vw - 32px); padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+  border-radius: 12px; background: var(--mm-text); color: var(--mm-card);
+  box-shadow: var(--mm-shadow-lg); font-size: 0.88rem; animation: mm-toast-in 0.18s ease;
+}
+.mm-update span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-update-btn {
+  flex: none; border: 0; border-radius: 8px; padding: 0.38rem 0.85rem; cursor: pointer;
+  background: var(--mm-accent); color: #fff; font-weight: 700; font-size: 0.85rem;
+}
+.mm-update-x { flex: none; display: grid; place-items: center; padding: 0.25rem; border: 0; background: none; color: inherit; opacity: 0.7; cursor: pointer; }
+.mm-update-x:hover { opacity: 1; }
+@media (max-width: 899px) {
+  .mm-update { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Install the app, from the More sheet (phones) — the rail has an icon for it. */
+.mm-sheet-install {
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%;
+  margin-top: 0.75rem; padding: 0.7rem; border-radius: var(--mm-radius-sm); border: 0;
+  background: var(--mm-accent); color: #fff; font-weight: 700; cursor: pointer;
+}
+.mm-sheet-hint { margin: 0.75rem 0 0; text-align: center; font-size: 0.85rem; color: var(--mm-text-sec); }

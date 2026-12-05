@@ -10,7 +10,8 @@ import frappe
 
 
 def execute():
-	if frappe.db.exists("Role", "MM Accounts"):
+	# Renamed MM Accountant on 2026-12-05 (staff_roles_before_sync): never bring it back.
+	if frappe.db.exists("Role", "MM Accounts") or frappe.db.exists("Role", "MM Accountant"):
 		return
 	doc = frappe.new_doc("Role")
 	doc.update({"role_name": "MM Accounts", "desk_access": 1})

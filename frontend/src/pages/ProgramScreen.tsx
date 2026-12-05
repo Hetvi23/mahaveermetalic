@@ -14,6 +14,7 @@ import BoardInput from "@/components/BoardInput";
 import { filterPatties, groupPatties } from "@/utils/finishedPatty";
 import { todayISO, tomorrowISO, fmtDate } from "@/utils/localDate";
 import { matchesSearch } from "@/utils/search";
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.program";
 const today = todayISO;
@@ -365,12 +366,12 @@ export default function ProgramScreen() {
           {p.unfinished ? (
             <>
               <button className="mm-mini mm-mini-ok" title="Cut this on the Cutting screen (pick the roll there)" onClick={() => nav("/cutting")}><Scissors size={13} /> Finish in Cutting</button>
-              <button className="mm-mini mm-mini-warn" onClick={revertWithReason(p.name, `Cancel the plan for ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Cancel plan</button>
+              {isAdmin() && <button className="mm-mini mm-mini-warn" onClick={revertWithReason(p.name, `Cancel the plan for ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Cancel plan</button>}
             </>
           ) : (
             <>
               <button className="mm-mini" disabled={!!p.reverted} onClick={() => setCompleting(p)}><Check size={13} /> Complete</button>
-              <button className="mm-mini mm-mini-warn" disabled={p.status === "Open" || !!p.reverted} onClick={revertWithReason(p.name, `Revert ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Revert</button>
+              {isAdmin() && <button className="mm-mini mm-mini-warn" disabled={p.status === "Open" || !!p.reverted} onClick={revertWithReason(p.name, `Revert ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Revert</button>}
             </>
           )}
         </div>
@@ -428,12 +429,12 @@ export default function ProgramScreen() {
                 {p.unfinished ? (
                   <>
                     <button className="mm-mini mm-mini-ok" title="Cut this on the Cutting screen (pick the roll there)" onClick={() => nav("/cutting")}><Scissors size={13} /> Finish in Cutting</button>
-                    <button className="mm-mini mm-mini-warn" onClick={revertWithReason(p.name, `Cancel the plan for ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Cancel plan</button>
+                    {isAdmin() && <button className="mm-mini mm-mini-warn" onClick={revertWithReason(p.name, `Cancel the plan for ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Cancel plan</button>}
                   </>
                 ) : (
                   <>
                     <button className="mm-mini" disabled={!!p.reverted} onClick={() => setCompleting(p)}><Check size={13} /> Complete</button>
-                    <button className="mm-mini mm-mini-warn" disabled={p.status === "Open" || !!p.reverted} onClick={revertWithReason(p.name, `Revert ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Revert</button>
+                    {isAdmin() && <button className="mm-mini mm-mini-warn" disabled={p.status === "Open" || !!p.reverted} onClick={revertWithReason(p.name, `Revert ${p.shade || p.roll_no || p.name}?`)}><Undo2 size={13} /> Revert</button>}
                   </>
                 )}
               </div>
@@ -569,7 +570,7 @@ export default function ProgramScreen() {
                           onClick={() => refreshPattyFor(m, shiftCols[0])}>
                           <Search size={13} /> Patty
                         </button>
-                        {Object.values(byMachineShift[m.name] || {}).flat().length === 0 && (
+                        {isAdmin() && Object.values(byMachineShift[m.name] || {}).flat().length === 0 && (
                           <button className="mm-mini" title="Remove this machine" onClick={guard(() => removeMachine({ machine: m.name }))}><Trash2 size={13} /></button>
                         )}
                       </div>
@@ -607,11 +608,13 @@ export default function ProgramScreen() {
                             {shut ? (
                               <div style={{ display: "flex", gap: "0.35rem", alignItems: "center", flexWrap: "wrap" }}>
                                 <span className="mm-state mm-state-open">Not working</span>
-                                <button className="mm-mini mm-mini-ok"
-                                  title={`Reopen the ${s.toLowerCase()} shift on Machine ${m.machine_no}`}
-                                  onClick={guard(() => reopen({ machine: m.name, shift: s }))}>
-                                  <Power size={13} /> Reopen {s.toLowerCase()}
-                                </button>
+                                {isAdmin() && (
+                                  <button className="mm-mini mm-mini-ok"
+                                    title={`Reopen the ${s.toLowerCase()} shift on Machine ${m.machine_no}`}
+                                    onClick={guard(() => reopen({ machine: m.name, shift: s }))}>
+                                    <Power size={13} /> Reopen {s.toLowerCase()}
+                                  </button>
+                                )}
                               </div>
                             ) : (
                               <>
@@ -701,7 +704,8 @@ const MachineCutInput = memo(function MachineCutInput(
   }
   return (
     <input className="mm-input mm-input-compact mm-mach-cut" placeholder="Cut id"
-      title={shift
+      readOnly={!isAdmin()}
+      title={!isAdmin() ? ADMIN_ONLY : shift
         ? `Cut this machine runs on the ${shift.toLowerCase()} shift — its programs that shift use this`
         : "Default cut for this machine — a shift with no cut of its own uses this"}
       value={v} onChange={(e) => setV(e.target.value)} onBlur={() => void save()}
@@ -1316,6 +1320,7 @@ function CloseMachineModal({ machine, shift, onClose, onDone }: {
                         <td className="mm-num">{r.completed_batches ?? 0} / {r.total_batches ?? 0}</td>
                         <td className="mm-num">
                           <input className="mm-input mm-input-compact mm-iw-num" type="number" min={0} max={r.completed_batches ?? 0}
+                            disabled={!isAdmin()} title={isAdmin() ? undefined : ADMIN_ONLY}
                             value={reverts[r.name] ?? 0}
                             onChange={(e) => setReverts((p) => ({ ...p, [r.name]: Math.max(0, Math.min(r.completed_batches ?? 0, Number(e.target.value) || 0)) }))} />
                         </td>

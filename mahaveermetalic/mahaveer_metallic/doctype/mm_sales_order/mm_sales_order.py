@@ -16,8 +16,10 @@ from mahaveermetalic.mahaveer_metallic.doctype.mm_sales_challan.mm_sales_challan
 
 
 def is_mm_admin() -> bool:
-	roles = frappe.get_roles()
-	return "MM Admin" in roles or "Administrator" in roles
+	"""The one admin rule the whole app uses (app_access.is_admin): System Manager counts."""
+	from mahaveermetalic.mahaveer_metallic.app_access import is_admin
+
+	return is_admin()
 
 
 class MMSalesOrder(Document):

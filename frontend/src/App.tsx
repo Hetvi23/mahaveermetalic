@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { FrappeProvider, useFrappeAuth } from "frappe-react-sdk";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import AppNav from "./components/AppNav";
+import AppUpdateBanner from "./components/AppUpdateBanner";
+import { registerServiceWorker, resyncPush } from "./portal/pwa";
 import Dashboard from "./pages/Dashboard";
 import DocFormPage from "./pages/DocFormPage";
 import DocListPage from "./pages/DocListPage";
@@ -40,8 +42,7 @@ import { DOC_REGISTRY } from "@/config/registry";
 
 /** Which app this login gets, read off the roles the page was booted with. Staff roles win:
  *  a manager who also holds MM Customer for testing still lands in the office app. */
-const STAFF_ROLES = ["Administrator", "System Manager", "MM Admin", "MM Operations", "MM Production",
-  "MM Inventory Manager", "MM Sales Team", "MM Accounts"];
+const STAFF_ROLES = ["Administrator", "System Manager", "MM Admin", "MM Accountant", "MM Production"];
 function bootKind(): "staff" | "customer" | "supplier" {
   const roles = (window as unknown as { frappe?: { boot?: { user?: { roles?: string[] } } } }).frappe?.boot?.user?.roles ?? [];
   if (STAFF_ROLES.some((r) => roles.includes(r))) return "staff";
@@ -92,6 +93,13 @@ function NotLinked({ what }: { what: string }) {
 function AuthedShell() {
   const { currentUser, isLoading } = useFrappeAuth();
   const location = useLocation();
+  // THE WHOLE OFFICE APP IS THE PWA (Hetvi: "it should be at app level also"). The worker
+  // was started only by the customer / supplier apps and the Today page, so an office login
+  // that never opened Today had no offline page, no install and no notifications.
+  const signedIn = !!currentUser && currentUser !== "Guest";
+  useEffect(() => {
+    if (signedIn) void registerServiceWorker().then(() => resyncPush());
+  }, [signedIn]);
 
   if (isLoading) {
     return (
@@ -205,6 +213,7 @@ export default function App() {
         </Routes>
       </BrowserRouter>
       <Toaster />
+      <AppUpdateBanner />
     </FrappeProvider>
   );
 }

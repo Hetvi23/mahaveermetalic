@@ -1,7 +1,9 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useFrappeAuth } from "frappe-react-sdk";
 import { useCallback, useEffect, useState } from "react";
+import { canInstall, isIOS, isStandalone, onInstallChange, promptInstall } from "@/portal/pwa";
 import {
+  Download,
   Home,
   Link2,
   PanelLeftClose,
@@ -157,7 +159,7 @@ const SECTIONS: Section[] = [
   },
 ];
 
-const PRIVILEGED = ["Administrator", "System Manager", "MM Admin", "MM Operations", "MM Inventory Manager", "MM Sales Team"];
+const PRIVILEGED = ["Administrator", "System Manager", "MM Admin", "MM Accountant", "MM Production"];
 export function isSupplierOnly(): boolean {
   const roles = (window as unknown as { frappe?: { boot?: { user?: { roles?: string[] } } } }).frappe?.boot?.user?.roles ?? [];
   return roles.includes("MM Supplier") && !PRIVILEGED.some((r) => roles.includes(r));
@@ -243,6 +245,12 @@ export default function AppNav() {
   }
   const isDark = theme === "dark" || (!theme && typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches);
 
+  /* INSTALL THE APP from wherever the office is, not only from Notifications: Chrome /
+     Edge / Android offer it once the page qualifies, iPhone only through Share. */
+  const [installable, setInstallable] = useState(canInstall());
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
+  const iosHint = !supplier && isIOS() && !isStandalone();
+
   // Close the More sheet on navigation.
   useEffect(() => setMoreOpen(false), [loc.pathname]);
 
@@ -327,6 +335,11 @@ export default function AppNav() {
 
         <div className="mm-rail-footer">
           <span className="mm-rail-user" title={currentUser || ""}>{displayName}</span>
+          {installable && (
+            <button type="button" className="mm-rail-logout" title="Install the app on this computer" onClick={() => void promptInstall()}>
+              <Download size={16} />
+            </button>
+          )}
           <button type="button" className="mm-rail-logout" title={isDark ? "Switch to light" : "Switch to dark"} onClick={toggleTheme}>
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -395,6 +408,14 @@ export default function AppNav() {
                   </div>
                 </div>
               ))}
+              {installable && (
+                <button type="button" className="mm-sheet-install" onClick={() => void promptInstall()}>
+                  <Download size={16} /> Install app
+                </button>
+              )}
+              {iosHint && (
+                <p className="mm-sheet-hint">To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+              )}
               <button type="button" className="mm-sheet-logout" onClick={() => void doLogout()}>
                 <LogOut size={16} /> Log out
               </button>

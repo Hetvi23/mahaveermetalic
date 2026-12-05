@@ -19,13 +19,13 @@ from frappe.model.document import Document
 #: The roles this screen owns. Kept in step with install.py's MM_ROLES.
 MM_ROLES = (
 	"MM Admin",
-	"MM Operations",
+	"MM Accountant",
 	"MM Production",
-	"MM Inventory Manager",
-	"MM Sales Team",
-	"MM Accounts",
 	"MM Supplier",
 )
+#: Retired on 2026-12-05 (patches.staff_roles_after_sync): never picked here again, but
+#: still taken off a login whose record is saved, so nobody keeps one by accident.
+RETIRED_ROLES = ("MM Operations", "MM Inventory Manager", "MM Sales Team", "MM Accounts")
 
 
 class MMEmployeeMaster(Document):
@@ -52,7 +52,7 @@ class MMEmployeeMaster(Document):
 		user = frappe.get_doc("User", self.user)
 		current = {r.role for r in (user.roles or [])}
 		# Everything that is not ours stays untouched; ours becomes exactly what was picked.
-		wanted = {r for r in current if r not in MM_ROLES} | ({self.role} if self.role else set())
+		wanted = {r for r in current if r not in MM_ROLES + RETIRED_ROLES} | ({self.role} if self.role else set())
 		if wanted == current:
 			return
 		user.set("roles", [])

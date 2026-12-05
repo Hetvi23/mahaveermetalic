@@ -22,16 +22,16 @@ from frappe import _
 CUSTOMER_ROLE = "MM Customer"
 SUPPLIER_ROLE = "MM Supplier"
 
-#: Any of these makes a login staff, whatever else it holds.
+#: Any of these makes a login staff, whatever else it holds. THREE STAFF ROLES (Hetvi,
+#: 2026-12-05): all three see everything and add new entries; only MM Admin changes or
+#: removes anything once it is saved — see require_admin. MM Operations, MM Inventory
+#: Manager and MM Sales Team were retired (patches.staff_roles_after_sync).
 STAFF_ROLES = {
 	"Administrator",
 	"System Manager",
 	"MM Admin",
-	"MM Operations",
+	"MM Accountant",
 	"MM Production",
-	"MM Inventory Manager",
-	"MM Sales Team",
-	"MM Accounts",
 }
 
 ADMIN_ROLES = {"Administrator", "System Manager", "MM Admin"}
@@ -104,9 +104,17 @@ def require_staff():
 		frappe.throw(_("Only Mahaveer staff can do this."), frappe.PermissionError)
 
 
-def require_admin():
+def require_admin(action=None):
+	"""Changing or removing anything already saved is Admin's alone (Hetvi, 2026-12-05:
+	"only admin can delete and edit"). Every whitelisted method that changes or removes a
+	saved record calls this first — most of them write with ignore_permissions, so the
+	doctype permissions alone would not stop them."""
 	if not is_admin():
-		frappe.throw(_("Only an admin can do this."), frappe.PermissionError)
+		frappe.throw(
+			_("Only Admin can {0}.").format(action) if action
+			else _("Only Admin can change or delete an entry once it is saved."),
+			frappe.PermissionError,
+		)
 
 
 def users_with_roles(roles) -> list[str]:

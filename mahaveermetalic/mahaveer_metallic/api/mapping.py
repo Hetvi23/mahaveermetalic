@@ -24,6 +24,7 @@ the same rule the receipt screen already enforces, so the two cannot disagree.
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 from mahaveermetalic.mahaveer_metallic.api.inward import (
 	_RECEIPT_TOLERANCE,
@@ -360,6 +361,7 @@ def assign(inward, rolls):
 		if not row:
 			frappe.throw(_("Roll {0} no longer exists.").format(name))
 		if row.mapped_inward and row.mapped_inward != inward:
+			require_admin(_("move a roll that is already credited to another receipt"))
 			# Taking it off a closed receipt would re-open a settled challan behind the
 			# shop's back, so the one it is leaving has to be open too.
 			_assert_open(row.mapped_inward)
@@ -374,6 +376,7 @@ def assign(inward, rolls):
 @frappe.whitelist()
 def unassign(rolls):
 	"""Take rolls back off whatever receipt they were credited to."""
+	require_admin(_("take a roll off its receipt"))
 	rolls = frappe.parse_json(rolls) if isinstance(rolls, str) else (rolls or [])
 	if not rolls:
 		frappe.throw(_("Pick at least one roll."))
@@ -492,6 +495,8 @@ def assign_to_order(order, rolls):
 				.format(row.name, row.mapped_inward, order)
 			)
 		if row.mapped_order:
+			if row.mapped_order != order:
+				require_admin(_("move a roll that is already credited to another order"))
 			touched.add(row.mapped_order)
 		frappe.db.set_value(
 			"MM Roll Inventory", name,
@@ -507,6 +512,7 @@ def assign_to_order(order, rolls):
 @frappe.whitelist()
 def unassign_from_order(rolls):
 	"""Take rolls back off whatever order they were credited to."""
+	require_admin(_("take a roll off its order"))
 	names = frappe.parse_json(rolls) if isinstance(rolls, str) else (rolls or [])
 	names = [n for n in names if n]
 	if not names:

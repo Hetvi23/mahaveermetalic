@@ -68,7 +68,7 @@
    "fieldtype": "Check",
    "label": "Is Job Work",
    "default": "0",
-   "description": "These bobbins are going to (or coming back from) a job worker, rather than an ordinary give/receive. Every other movement in the app carries this \u2014 inward, cutting, program, production and the challans \u2014 so the bobbin ledger can be read the same way."
+   "description": "These bobbins are going to (or coming back from) a job worker, rather than an ordinary give/receive. Every other movement in the app carries this — inward, cutting, program, production and the challans — so the bobbin ledger can be read the same way."
   },
   {
    "fieldname": "against_job_out",
@@ -76,7 +76,7 @@
    "label": "Against Job Out",
    "options": "MM Sales Challan",
    "depends_on": "eval:doc.job_work_flag",
-   "description": "Which Job Out these bobbins belong to. Without it the movement lands in the bobbin ledger attached to nothing, and the job hisab \u2014 which counts bobbins sent against bobbins returned per Job Out \u2014 cannot see it."
+   "description": "Which Job Out these bobbins belong to. Without it the movement lands in the bobbin ledger attached to nothing, and the job hisab — which counts bobbins sent against bobbins returned per Job Out — cannot see it."
   },
   {
    "fieldname": "note",
@@ -98,7 +98,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-05-03 00:00:00.000000",
+ "modified": "2026-12-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mahaveer Metallic",
  "name": "MM Bobbin Box Tracking",
@@ -108,58 +108,43 @@
    "role": "System Manager",
    "read": 1,
    "write": 1,
-   "create": 1,
-   "delete": 1,
-   "export": 1,
    "print": 1,
    "email": 1,
-   "report": 1,
-   "share": 1
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
   },
   {
    "role": "MM Admin",
    "read": 1,
    "write": 1,
-   "create": 1,
-   "delete": 1,
-   "export": 1,
    "print": 1,
    "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "MM Accountant",
+   "read": 1,
+   "print": 1,
+   "create": 1,
    "report": 1,
-   "share": 1
-  },
-  {
-   "role": "MM Inventory Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 0,
    "export": 1,
-   "print": 1,
-   "report": 1
-  },
-  {
-   "role": "MM Operations",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "export": 1,
-   "print": 1,
-   "report": 1
+   "email": 1
   },
   {
    "role": "MM Production",
    "read": 1,
-   "export": 1,
    "print": 1,
-   "report": 1
-  },
-  {
-   "role": "MM Sales Team",
-   "read": 1,
+   "create": 1,
+   "report": 1,
    "export": 1,
-   "print": 1,
-   "report": 1
+   "email": 1
   }
  ],
  "sort_field": "modified",

@@ -7,6 +7,7 @@ import re
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 from mahaveermetalic.mahaveer_metallic.doctype.mm_settings.mm_settings import (
 	get_inward_over_tolerance,
@@ -535,7 +536,10 @@ def post_inward(payload):
 		# Manual / no VM verification: Complete unless flagged partial.
 		data["receipt_status"] = "Partial" if is_partial else "Complete"
 		doc = frappe.get_doc(data)
-		doc.insert()
+		doc.insert()  # checks the user may create an inward
+		# Posting is the entry itself: anyone who may create one submits it here. Frappe
+		# would otherwise ask for EDIT rights to submit, which only Admin holds now.
+		doc.flags.ignore_permissions = True
 		doc.submit()
 		return {"name": doc.name, "receipt_status": doc.receipt_status}
 
@@ -604,6 +608,7 @@ def post_inward(payload):
 
 		doc = frappe.get_doc(data)
 		doc.insert()
+		doc.flags.ignore_permissions = True  # see the manual path above
 		doc.submit()
 		return {"name": doc.name, "receipt_status": doc.receipt_status}
 	finally:
@@ -1016,6 +1021,7 @@ def post_gr(inward, items=None, reason=None):
 		}
 	)
 	gr.insert()
+	gr.flags.ignore_permissions = True  # a return is a new entry, submitted as it is posted
 	gr.submit()
 	returned_weight = round(sum(abs(float(i["weight"] or 0)) for i in gr_items), 3)
 	return {
@@ -1030,6 +1036,7 @@ def post_gr(inward, items=None, reason=None):
 def cancel_inward(inward):
 	"""Cancel a posted inward. MM Inward.on_cancel reverses the roll inventory it added
 	and posts the matching OUT stock-ledger entries, so stock and ledger stay in step."""
+	require_admin(_("cancel an inward"))
 	if not inward or not frappe.db.exists("MM Inward", inward):
 		frappe.throw(_("Inward {0} not found.").format(inward or ""))
 	doc = frappe.get_doc("MM Inward", inward)
@@ -1067,6 +1074,7 @@ def allocate_inward_to_order(inward, sales_order):
 	"""Match a posted inward to a Sales Order after the fact: point every line (and the
 	header) at the order, then refresh fulfilment on the new order and any the inward
 	was previously tied to."""
+	require_admin(_("move a saved inward to another order"))
 	if not frappe.db.exists("MM Inward", inward):
 		frappe.throw(_("Inward {0} not found.").format(inward))
 	if not frappe.db.exists("MM Sales Order", sales_order):
@@ -1394,6 +1402,7 @@ def correct_inward_roll(row, challan_no=None, sales_order=None, supplier=None, c
 
 	Pass "" to clear a field, omit the argument to leave it alone.
 	"""
+	require_admin(_("correct a saved inward roll"))
 	from mahaveermetalic.mahaveer_metallic.doctype.mm_sales_order.mm_sales_order import (
 		assert_order_submitted,
 		recalculate_order_fulfilment,

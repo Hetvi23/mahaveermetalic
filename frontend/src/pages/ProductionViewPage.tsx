@@ -6,6 +6,7 @@ import { extractErrorMessage } from "@/utils/frappeError";
 import { toast } from "@/components/Toaster";
 import ProgramCompleteDialog from "@/components/ProgramCompleteDialog";
 import { todayISO } from "@/utils/localDate";
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.production";
 const today = todayISO;
@@ -182,12 +183,20 @@ function NotesPanel({ value, onSaved }: { value: string; onSaved: () => void }) 
         className="mm-input mm-pvw-notes-box"
         placeholder="Anything the floor should know — machine trouble, run order, a message for the next shift…"
         value={text}
+        readOnly={!isAdmin()}
         onChange={(e) => setText(e.target.value)}
-        onBlur={() => void save()}
+        onBlur={() => { if (isAdmin()) void save(); }}
       />
+      {/* Rewriting the shared note changes what is saved: Admin's (Hetvi, 2026-12-05). */}
       <div className="mm-pvw-notes-foot">
-        <span className="mm-muted">Shared with everyone · saved when you click away</span>
-        <button className="mm-mini mm-mini-ok" disabled={loading || text === saved} onClick={() => void save()}>Save</button>
+        {isAdmin() ? (
+          <>
+            <span className="mm-muted">Shared with everyone · saved when you click away</span>
+            <button className="mm-mini mm-mini-ok" disabled={loading || text === saved} onClick={() => void save()}>Save</button>
+          </>
+        ) : (
+          <span className="mm-muted">Shared with everyone · {ADMIN_ONLY.toLowerCase()}</span>
+        )}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { Undo2, Archive, RefreshCw } from "lucide-react";
 import { toast } from "@/components/Toaster";
 import { extractErrorMessage } from "@/utils/frappeError";
 import { fmtDateTime } from "@/utils/localDate";
+import { isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.closeout";
 
@@ -112,9 +113,12 @@ export default function CloseoutStackPage() {
                       </span>
                     </td>
                     <td className="mm-num">
-                      <button type="button" className="mm-mini mm-mini-warn" disabled={reopening} onClick={() => void onRevert(r)}>
-                        <Undo2 size={13} /> Revert
-                      </button>
+                      {/* Reopening a closed entry changes it: Admin only (Hetvi, 2026-12-05). */}
+                      {isAdmin() && (
+                        <button type="button" className="mm-mini mm-mini-warn" disabled={reopening} onClick={() => void onRevert(r)}>
+                          <Undo2 size={13} /> Revert
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

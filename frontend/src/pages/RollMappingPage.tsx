@@ -5,6 +5,7 @@ import PartyCompanyPicker from "@/components/PartyCompanyPicker";
 import { Link2, Link2Off, RefreshCw, Search } from "lucide-react";
 import { toast } from "@/components/Toaster";
 import { extractErrorMessage } from "@/utils/frappeError";
+import { isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.mapping";
 
@@ -324,11 +325,14 @@ export default function RollMappingPage() {
                 `${picked.length} roll(s) credited to order ${sel}`)}>
               <Link2 size={13} /> Map to order
             </button>
-            <button className="mm-mini" disabled={!picked.length || unassigning}
-              title="Take these rolls off whatever order they are credited to"
-              onClick={() => run(() => unassign({ rolls: JSON.stringify(picked) }), `${picked.length} roll(s) unmapped`)}>
-              <Link2Off size={13} /> Unmap
-            </button>
+            {/* Taking a credited roll back off changes what is saved: Admin's. */}
+            {isAdmin() && (
+              <button className="mm-mini" disabled={!picked.length || unassigning}
+                title="Take these rolls off whatever order they are credited to"
+                onClick={() => run(() => unassign({ rolls: JSON.stringify(picked) }), `${picked.length} roll(s) unmapped`)}>
+                <Link2Off size={13} /> Unmap
+              </button>
+            )}
           </div>
         </section>
       </div>

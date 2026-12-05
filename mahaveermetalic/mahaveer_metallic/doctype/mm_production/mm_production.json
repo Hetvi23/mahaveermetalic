@@ -180,7 +180,7 @@
    "fieldtype": "Table",
    "label": "Boxes",
    "options": "MM Production Box",
-   "description": "One row per produced box: gross, bobbin (pcs \u00d7 per-pcs wt), box tare and net."
+   "description": "One row per produced box: gross, bobbin (pcs × per-pcs wt), box tare and net."
   },
   {
    "fieldname": "bobbins",
@@ -214,7 +214,7 @@
    "label": "Input Weight (Kg)",
    "precision": 3,
    "read_only": 1,
-   "description": "Thread/patty weight sent in from Program \u2014 the baseline for variance."
+   "description": "Thread/patty weight sent in from Program — the baseline for variance."
   },
   {
    "fieldname": "gross_weight",
@@ -241,7 +241,7 @@
    "label": "Net Weight (Kg)",
    "precision": 3,
    "read_only": 1,
-   "description": "Auto: Gross \u2212 Bobbin \u2212 Box (sum of boxes)."
+   "description": "Auto: Gross − Bobbin − Box (sum of boxes)."
   },
   {
    "fieldname": "section_variance",
@@ -254,7 +254,7 @@
    "label": "Variance (%)",
    "precision": 2,
    "read_only": 1,
-   "description": "Auto: (Net \u2212 Input) \u00f7 Input \u00d7 100."
+   "description": "Auto: (Net − Input) ÷ Input × 100."
   },
   {
    "fieldname": "pin_override",
@@ -285,7 +285,7 @@
    "label": "Closed",
    "read_only": 1,
    "default": "0",
-   "description": "Leftover closed out \u2014 no further material is added to this record."
+   "description": "Leftover closed out — no further material is added to this record."
   },
   {
    "fieldname": "close_mode",
@@ -314,7 +314,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-27 10:00:00.000000",
+ "modified": "2026-12-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mahaveer Metallic",
  "name": "MM Production",
@@ -324,65 +324,49 @@
    "role": "System Manager",
    "read": 1,
    "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "export": 1,
    "print": 1,
    "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1,
    "report": 1,
-   "share": 1
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   },
   {
    "role": "MM Admin",
    "read": 1,
    "write": 1,
-   "create": 1,
-   "delete": 1,
-   "submit": 1,
-   "cancel": 1,
-   "export": 1,
    "print": 1,
    "email": 1,
+   "export": 1,
+   "share": 1,
+   "create": 1,
+   "delete": 1,
    "report": 1,
-   "share": 1
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "MM Accountant",
+   "read": 1,
+   "print": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1
   },
   {
    "role": "MM Production",
    "read": 1,
-   "write": 1,
+   "print": 1,
    "create": 1,
-   "delete": 0,
-   "submit": 1,
-   "cancel": 1,
+   "report": 1,
    "export": 1,
-   "print": 1,
-   "report": 1
-  },
-  {
-   "role": "MM Operations",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "submit": 1,
-   "export": 1,
-   "print": 1,
-   "report": 1
-  },
-  {
-   "role": "MM Inventory Manager",
-   "read": 1,
-   "export": 1,
-   "print": 1,
-   "report": 1
-  },
-  {
-   "role": "MM Sales Team",
-   "read": 1,
-   "export": 1,
-   "print": 1,
-   "report": 1
+   "email": 1
   }
  ],
  "sort_field": "modified",

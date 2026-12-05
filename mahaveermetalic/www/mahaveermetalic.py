@@ -55,6 +55,17 @@ def _asset_version() -> str:
 	return ".".join(stamps) if stamps else frappe.utils.get_build_version()
 
 
+@frappe.whitelist(allow_guest=True)
+def app_version():
+	"""The version of the app on the server, for an open page to tell it is out of date.
+
+	Floor PCs and installed phones keep the app open for days; after a deploy they went on
+	running the old screens until somebody happened to refresh. The page compares this with
+	the ?v= it was loaded with and offers a reload. Only the version: nothing else leaks.
+	"""
+	return _asset_version()
+
+
 @frappe.whitelist(methods=["POST"], allow_guest=True)
 def get_context_for_dev():
 	if not frappe.conf.developer_mode:

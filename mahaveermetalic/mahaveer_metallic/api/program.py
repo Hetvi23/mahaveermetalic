@@ -29,6 +29,7 @@ import json
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 from mahaveermetalic.mahaveer_metallic.api import lot_remark
 
@@ -644,6 +645,7 @@ def remove_machine(machine):
 	"""Remove a machine from the board. Only allowed when no program (active or
 	historical, non-cancelled) references it — otherwise the link check would break
 	the audit trail; close the machine instead in that case."""
+	require_admin(_("remove a machine"))
 	if not frappe.db.exists("MM Machine", machine):
 		frappe.throw(_("Machine {0} not found.").format(machine))
 	if frappe.db.count("MM Program", {"machine_no": machine, "docstatus": ["<", 2]}):
@@ -658,6 +660,7 @@ def remove_machine(machine):
 def set_machine_cut(machine, cut=None, shift=None):
 	"""Set the Cut this machine runs — for ONE shift when a shift is named, otherwise the
 	machine's default. A program created on that machine and shift inherits it."""
+	require_admin(_("change a machine's cut"))
 	if not frappe.db.exists("MM Machine", machine):
 		frappe.throw(_("Machine {0} not found.").format(machine))
 	field = _cut_field(shift) or "cut"
@@ -705,6 +708,9 @@ def close_machine(machine, reverts=None, reason=None, shift=None):
 	# A shift closes on its own; the machine is closed when both are.
 	field = _shift_field(shift)
 	reverts = json.loads(reverts) if isinstance(reverts, str) else (reverts or [])
+	# Closing a shift is the floor's own step; giving batches back with it changes them.
+	if any(int((r or {}).get("batches") or 0) > 0 for r in reverts):
+		require_admin(_("give batches back"))
 	applied = []
 	for r in reverts:
 		prog, n = r.get("program"), r.get("batches")
@@ -738,6 +744,7 @@ def close_machine(machine, reverts=None, reason=None, shift=None):
 @frappe.whitelist()
 def reopen_machine(machine, shift=None):
 	"""Reopen a machine — one shift, or the whole machine when no shift is named."""
+	require_admin(_("reopen a machine"))
 	if not frappe.db.exists("MM Machine", machine):
 		frappe.throw(_("Machine {0} not found.").format(machine))
 	field = _shift_field(shift)
@@ -1637,6 +1644,7 @@ def complete_batches(program, completed=None, count=None, partial_keeps_machine=
 	# close-out branch above ever read the argument.
 	banked = int(doc.completed_batches or 0)
 	if comp < banked:
+		require_admin(_("lower a program's completed batches"))
 		reason = _require_reason(reason, _("the completed count is being lowered from {0} to {1}").format(banked, comp))
 
 	res = _save_batches(program, comp, is_running=True)
@@ -1725,6 +1733,7 @@ def revert_batches(program, completed=None, reason=None, event_type=None):
 	complete_batches and is a partial completion, not somebody abandoning the job — the
 	operator reading the eye icon later cares which of those it was.)
 	"""
+	require_admin(_("revert batches"))
 	doc = frappe.get_doc("MM Program", program)
 	if doc.closed:
 		frappe.throw(_("Program {0} is closed and cannot be changed.").format(program))
@@ -1766,6 +1775,7 @@ def revert_batches(program, completed=None, reason=None, event_type=None):
 @frappe.whitelist()
 def close_program(program):
 	"""Close (lock) a program. Audit-tracked via the doctype's change history."""
+	require_admin(_("close a program"))
 	doc = frappe.get_doc("MM Program", program)
 	if not doc.closed:
 		doc.closed = 1

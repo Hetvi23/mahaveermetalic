@@ -16,9 +16,8 @@ PRIVILEGED_ROLES = {
 	"Administrator",
 	"System Manager",
 	"MM Admin",
-	"MM Operations",
-	"MM Inventory Manager",
-	"MM Sales Team",
+	"MM Accountant",
+	"MM Production",
 }
 
 

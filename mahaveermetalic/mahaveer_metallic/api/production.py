@@ -17,6 +17,7 @@ import json
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 from mahaveermetalic.mahaveer_metallic.doctype.mm_settings.mm_settings import (
 	get_production_tolerance_kg,
@@ -464,6 +465,7 @@ def save_program_view_notes(notes=None):
 	not a field on any one program, so it lives on MM Settings and everyone sees the same
 	note rather than each user keeping private ones.
 	"""
+	require_admin(_("change the program view notes"))
 	frappe.db.set_single_value("MM Settings", "program_view_notes", (notes or "").strip())
 	return {"notes": frappe.db.get_single_value("MM Settings", "program_view_notes") or ""}
 

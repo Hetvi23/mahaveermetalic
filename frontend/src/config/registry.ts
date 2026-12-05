@@ -273,7 +273,7 @@ export const DOC_REGISTRY: DocRegistryEntry[] = [
 			// which is the one place these operators are not meant to go.
 			{
 				fieldname: "role", label: "Role", fieldtype: "Select",
-				options: "\nMM Admin\nMM Operations\nMM Production\nMM Inventory Manager\nMM Sales Team\nMM Accounts\nMM Supplier",
+				options: "\nMM Admin\nMM Accountant\nMM Production\nMM Supplier",
 			},
 		],
 	},

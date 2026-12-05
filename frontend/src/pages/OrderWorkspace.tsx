@@ -17,6 +17,7 @@ import SearchSelect from "@/components/SearchSelect";
 import { toast } from "@/components/Toaster";
 import { extractErrorMessage } from "@/utils/frappeError";
 import { todayISO, fmtDate } from "@/utils/localDate";
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 
 const today = todayISO;
 
@@ -145,12 +146,6 @@ function ratePair(l?: { purchase_rate: { lo: number; hi: number; same: boolean }
       <span className={sr ? undefined : "mm-muted"}>{sr || "·"}</span>
     </>
   );
-}
-
-function isAdmin(): boolean {
-  const roles =
-    (window as unknown as { frappe?: { boot?: { user?: { roles?: string[] } } } }).frappe?.boot?.user?.roles ?? [];
-  return roles.includes("Administrator") || roles.includes("MM Admin");
 }
 
 export default function OrderWorkspace() {
@@ -397,7 +392,10 @@ export default function OrderWorkspace() {
   // From the server, so the screen and the guard agree: a goods return can net
   // `inwarded_weight` back to zero while the inwards themselves still stand.
   const hasInward = !!selected && !!stateByOrder[selected]?.has_inward;
-  const ro = cancelled || hasInward || (locked && !isAdmin());
+  // A SAVED ORDER IS ADMIN'S TO CHANGE (Hetvi, 2026-12-05: "only admin can delete and
+  // edit"). Everyone else opens it to read; a new order is theirs to enter.
+  const viewOnly = !!selected && !isAdmin();
+  const ro = cancelled || hasInward || viewOnly;
 
   /**
    * Purchase rows for the open order — EVERY line of it while the order is still editable,
@@ -1019,7 +1017,11 @@ export default function OrderWorkspace() {
                 : ""}
             </div>
           )}
-          {!cancelled && !hasInward && locked && !isAdmin() && <div className="mm-banner mm-banner-warn">Locked (production started). Only an admin can edit.</div>}
+          {!cancelled && !hasInward && viewOnly && (
+            <div className="mm-banner mm-banner-warn">
+              View only{locked ? " (production has started)" : ""}. {ADMIN_ONLY}.
+            </div>
+          )}
           {formError && <p className="mm-error">{formError}</p>}
 
           <div className="mm-form-grid">
@@ -1275,7 +1277,7 @@ export default function OrderWorkspace() {
                 <X size={16} />
               </button>
             )}
-            {selected && !cancelled && (
+            {selected && !cancelled && isAdmin() && (
               <button type="button" className={urgent ? "mm-btn-danger" : "mm-btn-secondary"} disabled={busy || flagging}
                 onClick={() => void onToggleUrgent()}
                 title={urgent ? "Clear the urgent flag" : "Mark urgent — the supplier gets a phone notification straight away"}>

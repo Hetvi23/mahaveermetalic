@@ -180,7 +180,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-04 12:00:00.000000",
+ "modified": "2026-12-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mahaveer Metallic",
  "name": "MM Settings",
@@ -190,21 +190,29 @@
    "role": "System Manager",
    "read": 1,
    "write": 1,
-   "create": 1,
-   "delete": 1,
    "print": 1,
    "email": 1,
-   "report": 1,
+   "export": 1,
    "share": 1
   },
   {
    "role": "MM Admin",
    "read": 1,
    "write": 1,
-   "create": 1,
    "print": 1,
-   "report": 1,
+   "email": 1,
+   "export": 1,
    "share": 1
+  },
+  {
+   "role": "MM Accountant",
+   "read": 1,
+   "print": 1
+  },
+  {
+   "role": "MM Production",
+   "read": 1,
+   "print": 1
   }
  ],
  "sort_field": "modified",

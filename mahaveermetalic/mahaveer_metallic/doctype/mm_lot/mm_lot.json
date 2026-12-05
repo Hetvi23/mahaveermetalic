@@ -5,7 +5,14 @@
   "creation": "2026-08-01 00:00:00.000000",
   "doctype": "DocType",
   "engine": "InnoDB",
-  "field_order": ["lot_id", "color", "challan_number", "lot_no", "financial_year", "source"],
+  "field_order": [
+    "lot_id",
+    "color",
+    "challan_number",
+    "lot_no",
+    "financial_year",
+    "source"
+  ],
   "fields": [
     {
       "fieldname": "lot_id",
@@ -54,18 +61,54 @@
   ],
   "index_web_pages_for_search": 1,
   "links": [],
-  "modified": "2026-08-01 00:00:00.000000",
+  "modified": "2026-12-05 12:00:00.000000",
   "modified_by": "Administrator",
   "module": "Mahaveer Metallic",
   "name": "MM Lot",
   "owner": "Administrator",
   "permissions": [
-    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "print": 1, "email": 1, "report": 1, "share": 1},
-    {"role": "MM Admin", "read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "print": 1, "email": 1, "report": 1, "share": 1},
-    {"role": "MM Inventory Manager", "read": 1, "write": 1, "create": 1, "export": 1, "print": 1, "report": 1},
-    {"role": "MM Operations", "read": 1, "write": 1, "create": 1, "export": 1, "print": 1, "report": 1},
-    {"role": "MM Production", "read": 1, "export": 1, "print": 1, "report": 1},
-    {"role": "MM Sales Team", "read": 1, "export": 1, "print": 1, "report": 1}
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "print": 1,
+      "email": 1,
+      "export": 1,
+      "share": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1
+    },
+    {
+      "role": "MM Admin",
+      "read": 1,
+      "write": 1,
+      "print": 1,
+      "email": 1,
+      "export": 1,
+      "share": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1
+    },
+    {
+      "role": "MM Accountant",
+      "read": 1,
+      "print": 1,
+      "create": 1,
+      "report": 1,
+      "export": 1,
+      "email": 1
+    },
+    {
+      "role": "MM Production",
+      "read": 1,
+      "print": 1,
+      "create": 1,
+      "report": 1,
+      "export": 1,
+      "email": 1
+    }
   ],
   "sort_field": "modified",
   "sort_order": "DESC",

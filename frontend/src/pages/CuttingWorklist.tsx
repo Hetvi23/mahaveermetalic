@@ -276,11 +276,14 @@ export default function CuttingWorklist() {
                               <CheckCircle2 size={13} /> Finish
                             </button>
                           )}
-                          {/* Always available — closes this cutting's leftover out;
-                              it lands on the Close-out stack and can be reverted. */}
-                          <button className="mm-mini mm-mini-warn" onClick={() => void onForceClose(c.name)} title="Force close this leftover">
-                            Force close
-                          </button>
+                          {/* Closes this cutting's leftover out; it lands on the Close-out
+                              stack and can be reverted. A change to a saved cutting, so
+                              Admin's (Hetvi, 2026-12-05). */}
+                          {isAdmin() && (
+                            <button className="mm-mini mm-mini-warn" onClick={() => void onForceClose(c.name)} title="Force close this leftover">
+                              Force close
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -803,13 +806,18 @@ function CuttingList() {
                   <td className="mm-num">{c.roll_qty ?? 0} | {(c.total_patti_qty ?? 0).toLocaleString()}</td>
                   <td className="mm-num">{(c.total_net_weight ?? 0).toLocaleString()}</td>
                   <td>
-                    <select
-                      className={`mm-input mm-input-compact mm-status-select ${stateClass(c.status)}`}
-                      value={c.status || "Draft"}
-                      onChange={(e) => void onStatus(c.name, e.target.value)}
-                    >
-                      {CUT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
+                    {/* Setting a status by hand rewrites a saved cutting: Admin only. */}
+                    {isAdmin() ? (
+                      <select
+                        className={`mm-input mm-input-compact mm-status-select ${stateClass(c.status)}`}
+                        value={c.status || "Draft"}
+                        onChange={(e) => void onStatus(c.name, e.target.value)}
+                      >
+                        {CUT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    ) : (
+                      <span className={stateClass(c.status || "Draft")}>{c.status || "Draft"}</span>
+                    )}
                   </td>
                 </tr>
               ))}

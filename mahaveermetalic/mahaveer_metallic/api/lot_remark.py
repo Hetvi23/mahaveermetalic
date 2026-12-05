@@ -28,6 +28,7 @@ import json
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 REMARK_FIELDS = ["name", "lot", "lot_id", "reason", "event_type", "program", "owner",
 	"creation", "resolved"]
@@ -239,6 +240,7 @@ def remarks(lots=None, lot_ids=None, include_resolved=0):
 def resolve_remark(name):
 	"""Mark a remark dealt with. The row stays — it is the audit trail of why the lot
 	stopped — but the eye icon stops offering it."""
+	require_admin(_("resolve a remark"))
 	if not frappe.db.exists("MM Lot Remark", name):
 		frappe.throw(_("Remark {0} not found.").format(name))
 	frappe.db.set_value("MM Lot Remark", name, {

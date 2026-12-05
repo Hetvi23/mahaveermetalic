@@ -15,6 +15,7 @@ import time
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 from mahaveermetalic.mahaveer_metallic.doctype.mm_sales_challan.mm_sales_challan import DISPATCH_SQL
 
 
@@ -1807,6 +1808,7 @@ def update_challan_weights(challan, lines):
 	Totals are recomputed from the corrected rows and written through the document, so the
 	order's dispatched figure — and the balance the report shows — move with them.
 	"""
+	require_admin(_("correct a saved challan"))
 	rows = json.loads(lines) if isinstance(lines, str) else (lines or [])
 	if not rows:
 		frappe.throw(_("Nothing to update."))
@@ -1926,6 +1928,7 @@ def map_challan_order(challan, sales_order=None, company_name=None):
 	has a customer's name on the paper. With an order the typed value is ignored: the
 	challan keeps its firm if it is one of the order party's, else takes the order's.
 	"""
+	require_admin(_("map a saved challan to an order"))
 	from mahaveermetalic.mahaveer_metallic.doctype.mm_sales_challan.mm_sales_challan import (
 		is_dispatch,
 		order_rates,
@@ -2621,6 +2624,7 @@ def add_job_out_bobbins(challan, bobbins=None):
 	`post_job_challan` clears the voucher and writes it again from the document, so
 	re-posting the whole set is correct rather than double-counting.
 	"""
+	require_admin(_("add bobbins to a saved Job Out"))
 	rows = json.loads(bobbins) if isinstance(bobbins, str) else (bobbins or [])
 	rows = [r for r in rows if r.get("bobbin") and frappe.utils.flt(r.get("qty") or 0) > 0]
 	if not rows:

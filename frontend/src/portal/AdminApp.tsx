@@ -79,7 +79,7 @@ export default function AdminApp() {
         {tab === "purchase" && <PurchaseTab me={me.data} />}
         {tab === "floor" && <FloorTab days={home.data?.floor_days} />}
         {tab === "vm" && <VmOrder />}
-        {tab === "followups" && <FollowUps />}
+        {tab === "followups" && <FollowUps me={me.data} />}
       </ErrorBoundary>
     </div>
   );
@@ -564,7 +564,7 @@ type Manual = {
 };
 type Done = { name: string; note: string; outcome?: string; done_on: string; done_by: string; party?: string; supplier?: string };
 
-function FollowUps() {
+function FollowUps({ me }: { me?: Me }) {
   const state = useApi<{ auto: AutoItem[]; manual: Manual[]; done: Done[] }>(`${PORTAL}.follow_ups`, {}, 120000);
   const [adding, setAdding] = useState<Partial<Manual> | null>(null);
   const [closing, setClosing] = useState<Manual | null>(null);
@@ -618,7 +618,10 @@ function FollowUps() {
                   </div>
                   <div className="pt-actions">
                     <button type="button" className="pt-btn pt-btn-primary pt-btn-sm" onClick={() => setClosing(m)}><Check size={16} /> Done</button>
-                    <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" onClick={() => setAdding(m)}>Edit</button>
+                    {/* Done is the floor's own step; rewriting a saved follow-up is Admin's. */}
+                    {me?.is_admin && (
+                      <button type="button" className="pt-btn pt-btn-ghost pt-btn-sm" onClick={() => setAdding(m)}>Edit</button>
+                    )}
                   </div>
                 </div>
               ))}

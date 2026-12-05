@@ -20,6 +20,10 @@ export function isAdmin(): boolean {
   return r.includes("Administrator") || r.includes("System Manager") || r.includes("MM Admin");
 }
 
+/** Shown on a control a non-admin cannot use (Hetvi, 2026-12-05: "only admin can delete
+ *  and edit"). Accountant and Production see everything and add new entries. */
+export const ADMIN_ONLY = "Only Admin can change or delete an entry once it is saved";
+
 export function hasRole(role: string): boolean {
   return roles().includes(role);
 }

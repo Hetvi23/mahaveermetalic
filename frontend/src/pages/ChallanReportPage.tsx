@@ -11,6 +11,7 @@ import { printChallan, type ChallanPrintData } from "@/utils/challanPrint";
 import { fmtDate } from "@/utils/localDate";
 import { downloadBoxStickers, printBoxStickers, stickersFromChallan } from "@/utils/boxSticker";
 import { matchesSearch } from "@/utils/search";
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.challan";
 
@@ -269,6 +270,8 @@ export default function ChallanReportPage() {
 
 /* ── Correct one challan's weights ─────────────────────────── */
 function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: () => void; onSaved: () => void }) {
+  // A saved challan is Admin's to correct or map (Hetvi, 2026-12-05); everyone reads it.
+  const admin = isAdmin();
   const { data, isLoading, mutate } = useFrappeGetCall<{ message: Detail }>(
     `${API}.challan_lines`, { challan }, `chal-lines-${challan}`,
   );
@@ -443,8 +446,12 @@ function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: 
                 URL, said MMUSC-207-26/27 (Hetvi: "188 is not the actual id"). 188 is the
                 C.No written in the book — real, and kept in its own field below, but it
                 is not what names this voucher. */}
-            <h1 className="mm-page-title">Update Sales Challan Voucher — {d?.challan || challan}</h1>
-            <p className="mm-page-sub">Correct the weights on an issued challan. The order&apos;s inward cover still applies.</p>
+            <h1 className="mm-page-title">{admin ? "Update Sales Challan Voucher" : "Sales Challan"} — {d?.challan || challan}</h1>
+            <p className="mm-page-sub">
+              {admin
+                ? <>Correct the weights on an issued challan. The order&apos;s inward cover still applies.</>
+                : <>View only. {ADMIN_ONLY}.</>}
+            </p>
           </div>
         </div>
         <button type="button" className="mm-icon-btn" title="Refresh" onClick={() => void mutate()}><RefreshCw size={14} /></button>
@@ -465,14 +472,14 @@ function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: 
                   while no order is mapped — once there is one, the server keeps this firm if
                   it is one of the order party's, else takes the order's. */}
               <label className="mm-field"><span className="mm-field-label">Customer</span>
-                <input className="mm-input" value={customer} readOnly={!!order}
+                <input className="mm-input" value={customer} readOnly={!!order || !admin}
                   onChange={(e) => setCustomer(e.target.value)}
                   placeholder={order ? "" : "Who it went to"}
                   title={d.party && d.company && d.party !== d.company ? `Party: ${d.party}` : undefined} /></label>
               <label className="mm-field">
                 <span className="mm-field-label">
                   Order
-                  {d.party && (
+                  {admin && d.party && (
                     <button type="button" className="mm-mini mm-pv-seeall"
                       title={allParties
                         ? "Showing every customer's open orders — click for only this challan's party"
@@ -482,7 +489,7 @@ function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: 
                     </button>
                   )}
                 </span>
-                <SearchSelect value={order} onChange={setOrder} options={orderOpts}
+                <SearchSelect value={order} onChange={setOrder} options={orderOpts} disabled={!admin}
                   placeholder={ordersCall.isLoading ? "Loading…" : "— none —"} menuMinWidth={320}
                   emptyText={scopeParty
                     ? `This party has no open order for ${colourLabel || "these colours"} — use See all for another customer's.`
@@ -549,26 +556,26 @@ function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: 
                       <td>{it.cut || "—"}</td>
                       <td className="mm-num">
                         <NumInput className="mm-input mm-input-compact mm-iw-num"
-                          value={String(valueOf(it, "gross_weight") ?? "")}
+                          value={String(valueOf(it, "gross_weight") ?? "")} disabled={!admin}
                           onChange={(v) => setField(it, "gross_weight", Number(v))} />
                       </td>
                       <td className="mm-num">{it.bobbin || "—"} | {Number(it.bobbin_pcs || 0)}</td>
                       <td className="mm-num">
                         <NumInput className="mm-input mm-input-compact mm-iw-num"
-                          value={String(valueOf(it, "box_weight") ?? "")}
+                          value={String(valueOf(it, "box_weight") ?? "")} disabled={!admin}
                           onChange={(v) => setField(it, "box_weight", Number(v))} />
                       </td>
                       <td className="mm-num">
                         <NumInput className="mm-input mm-input-compact mm-iw-num"
-                          value={String(netOf(it))}
+                          value={String(netOf(it))} disabled={!admin}
                           onChange={(v) => setField(it, "net_weight", Number(v))} />
                       </td>
                       <td className="mm-num">
-                        <input type="checkbox" checked={!!valueOf(it, "r_box")}
+                        <input type="checkbox" checked={!!valueOf(it, "r_box")} disabled={!admin}
                           onChange={(e) => setField(it, "r_box", e.target.checked)} />
                       </td>
                       <td className="mm-num">
-                        <input type="checkbox" checked={!!valueOf(it, "r_bobbin")}
+                        <input type="checkbox" checked={!!valueOf(it, "r_bobbin")} disabled={!admin}
                           onChange={(e) => setField(it, "r_bobbin", e.target.checked)} />
                       </td>
                     </tr>
@@ -597,10 +604,12 @@ function EditChallan({ challan, onClose, onSaved }: { challan: string; onClose: 
                 <Barcode size={15} /> Print barcodes{labels.length ? ` (${labels.length})` : ""}
               </button>
               <button className="mm-btn-ghost" onClick={onClose}>Back</button>
-              <button className="mm-btn-primary" disabled={loading || items.length === 0 || Object.keys(edits).length === 0}
-                onClick={() => void submit()}>
-                {loading ? "Saving…" : "Update weights"}
-              </button>
+              {admin && (
+                <button className="mm-btn-primary" disabled={loading || items.length === 0 || Object.keys(edits).length === 0}
+                  onClick={() => void submit()}>
+                  {loading ? "Saving…" : "Update weights"}
+                </button>
+              )}
             </div>
           </div>
         </>

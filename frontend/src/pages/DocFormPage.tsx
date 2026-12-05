@@ -13,12 +13,7 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { todayISO } from "@/utils/localDate";
-
-function isMmAdmin(): boolean {
-	const boot = (window as unknown as { frappe?: { boot?: { user?: { roles?: string[] } } } }).frappe?.boot;
-	const roles = boot?.user?.roles ?? [];
-	return roles.includes("Administrator") || roles.includes("MM Admin");
-}
+import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 
 export default function DocFormPage({ meta }: { meta: DocRegistryEntry }) {
 	const { name: nameParam } = useParams();
@@ -163,14 +158,15 @@ function DocFormEdit({ meta, docname }: { meta: DocRegistryEntry; docname: strin
 
 	const docstatus = (data?.docstatus as number) ?? 0;
 	const locked = Boolean(data?.order_locked) && meta.doctype === "MM Sales Order";
-	const readOnlyForm = locked && !isMmAdmin();
+	const readOnlyForm = locked && !isAdmin();
 	const reminderStatus = String((values.status as string | undefined) ?? (data?.status as string | undefined) ?? "");
 	const taskReminderClosed =
 		meta.doctype === "MM Task Reminder" && ["Completed", "Cancelled"].includes(reminderStatus);
 	const frozen =
 		readOnlyForm || (docstatus === 1 && Boolean(meta.isSubmittable)) || taskReminderClosed;
-	// Editable only while the user has explicitly entered edit mode and the doc isn't frozen.
-	const canEdit = !frozen;
+	// Editable only while the user has explicitly entered edit mode and the doc isn't frozen —
+	// and only by Admin: a saved record is Admin's to change (Hetvi, 2026-12-05).
+	const canEdit = !frozen && isAdmin();
 
 	useEffect(() => {
 		if (!data) return;
@@ -279,7 +275,7 @@ function DocFormEdit({ meta, docname }: { meta: DocRegistryEntry; docname: strin
 			onSave={() => {
 				void onSave();
 			}}
-			onSubmit={meta.isSubmittable && docstatus === 0 ? () => void onSubmit() : undefined}
+			onSubmit={meta.isSubmittable && docstatus === 0 && isAdmin() ? () => void onSubmit() : undefined}
 			saving={busy}
 			submitting={submitting}
 			formError={formError}
@@ -421,7 +417,9 @@ function DocFormShell({
 								Edit
 							</button>
 						) : (
-							<span className="mm-muted">Read-only</span>
+							<span className="mm-muted" title={isAdmin() ? undefined : ADMIN_ONLY}>
+								{isAdmin() ? "Read-only" : "View only"}
+							</span>
 						)
 					) : (
 						<>

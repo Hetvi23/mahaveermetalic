@@ -8,6 +8,7 @@ import Pager, { pageSlice } from "@/components/Pager";
 import { toast } from "@/components/Toaster";
 import { extractErrorMessage } from "@/utils/frappeError";
 import { fmtDate } from "@/utils/localDate";
+import { isAdmin } from "@/utils/roles";
 
 const API = "mahaveermetalic.mahaveer_metallic.api.inward_report";
 const INWARD = "mahaveermetalic.mahaveer_metallic.api.inward";
@@ -52,11 +53,6 @@ type Report = {
 };
 type SOOpt = { sales_order: string; party_name?: string; company_name?: string; open?: number };
 
-function isAdmin(): boolean {
-  const roles =
-    (window as unknown as { frappe?: { boot?: { user?: { roles?: string[] } } } }).frappe?.boot?.user?.roles ?? [];
-  return roles.includes("Administrator") || roles.includes("MM Admin");
-}
 
 /**
  * Inward register — one row per roll received, newest entered first.
@@ -549,7 +545,9 @@ export default function InwardReportPage() {
                               status, because that is its scope — GR beside it is the
                               per-roll action. Gone once the inward is cancelled or is
                               itself a return. */}
-                          {firstOfInward && !cancelled && !r.is_gr && (
+                          {/* Cancelling and correcting change what is saved: Admin only
+                              (Hetvi, 2026-12-05). GR is a new entry, open to all. */}
+                          {admin && firstOfInward && !cancelled && !r.is_gr && (
                             <button
                               type="button"
                               className="mm-mini mm-mini-danger"
@@ -592,15 +590,17 @@ export default function InwardReportPage() {
                               >
                                 GR
                               </button>
-                              <button
-                                type="button"
-                                className="mm-mini"
-                                aria-label={`Correct roll ${r.roll_name || r.item || ""}`}
-                                title="Correct the challan number (whole receipt) or the order this roll is for"
-                                onClick={() => startEdit(r)}
-                              >
-                                <Pencil size={13} />
-                              </button>
+                              {admin && (
+                                <button
+                                  type="button"
+                                  className="mm-mini"
+                                  aria-label={`Correct roll ${r.roll_name || r.item || ""}`}
+                                  title="Correct the challan number (whole receipt) or the order this roll is for"
+                                  onClick={() => startEdit(r)}
+                                >
+                                  <Pencil size={13} />
+                                </button>
+                              )}
                             </>
                           ) : r.block_reason && !cancelled && !r.is_gr ? (
                             <span className="mm-muted mm-irep-blocked" title={r.block_reason}>

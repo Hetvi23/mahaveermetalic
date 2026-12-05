@@ -8,6 +8,13 @@ import { Filter, ReportFilters } from "@/components/ReportFilters";
 import { toast } from "@/components/Toaster";
 import { extractErrorMessage } from "@/utils/frappeError";
 import { monthsAgoISO, todayISO, fmtDate } from "@/utils/localDate";
+import { hasRole, isAdmin } from "@/utils/roles";
+
+/* WHO MAY DO WHICH STEP — the same rules the server holds in api/job_hisab.py (Hetvi,
+   2026-12-05: only Admin changes a saved entry). The accountant forms a hisab, signs it
+   first and enters the bill; re-rating a saved one, Admin's approvals and reopening are
+   Admin's. */
+const canAccounts = () => isAdmin() || hasRole("MM Accountant");
 
 const API = "mahaveermetalic.mahaveer_metallic.api.challan";
 const today = todayISO;
@@ -187,10 +194,13 @@ export default function JobHisabPage() {
               <span className={`mm-pill ${r.settled ? "mm-pill-ok" : "mm-pill-pending"}`}>
                 {r.settled ? "Settled" : "Outstanding"}
               </span>
-              <button type="button" className="mm-mini mm-no-print" onClick={() => setAddingTo(r)}
-                title="Send more bobbins against this Job Out — they join it rather than needing a second challan">
-                <Disc3 size={13} /> Add bobbin
-              </button>
+              {/* Joins a saved Job Out and re-posts its bobbins: Admin's. */}
+              {isAdmin() && (
+                <button type="button" className="mm-mini mm-no-print" onClick={() => setAddingTo(r)}
+                  title="Send more bobbins against this Job Out — they join it rather than needing a second challan">
+                  <Disc3 size={13} /> Add bobbin
+                </button>
+              )}
             </div>
 
             <div className="mm-table-scroll">
@@ -397,6 +407,7 @@ function HisabPanel({ row, onChanged }: { row: Row; onChanged: () => void }) {
   const over = !!h?.wastage_over_limit;
 
   if (!open && !h) {
+    if (!canAccounts()) return null;
     return (
       <div className="mm-jh-hisab mm-no-print">
         <button type="button" className="mm-mini" onClick={() => setOpen(true)}>
@@ -430,7 +441,7 @@ function HisabPanel({ row, onChanged }: { row: Row; onChanged: () => void }) {
       </div>
 
       <div className="mm-jh-hisab-body">
-        {status === "Draft" ? (
+        {status === "Draft" && (h ? isAdmin() : canAccounts()) ? (
           <div className="mm-jh-rates mm-no-print">
             <label>Rate out<input className="mm-input mm-input-compact" type="number" step="0.01"
               value={rateOut} onChange={(e) => setRateOut(e.target.value)} /></label>
@@ -457,19 +468,19 @@ function HisabPanel({ row, onChanged }: { row: Row; onChanged: () => void }) {
       </div>
 
       <div className="mm-jh-hisab-acts mm-no-print">
-        {h && status === "Draft" && (
+        {h && status === "Draft" && canAccounts() && (
           <button type="button" className="mm-mini mm-mini-ok" disabled={busy}
             onClick={() => void run(() => acc({ name: h.name }), "Accountant approved")}>
             Accountant approve
           </button>
         )}
-        {h && status === "Accountant Approved" && (
+        {h && status === "Accountant Approved" && isAdmin() && (
           <button type="button" className="mm-mini mm-mini-ok" disabled={busy}
             onClick={() => void run(() => adm({ name: h.name }), "Admin approved")}>
             Admin approve
           </button>
         )}
-        {h && status === "Admin Approved" && (
+        {h && status === "Admin Approved" && canAccounts() && (
           <>
             <input className="mm-input mm-input-compact" placeholder="Bill no"
               value={billNo} onChange={(e) => setBillNo(e.target.value)} />
@@ -479,13 +490,13 @@ function HisabPanel({ row, onChanged }: { row: Row; onChanged: () => void }) {
             </button>
           </>
         )}
-        {h && status === "Billed" && (
+        {h && status === "Billed" && isAdmin() && (
           <button type="button" className="mm-mini mm-mini-ok" disabled={busy}
             onClick={() => void run(() => fin({ name: h.name, cheque: 1 }), "Cheque recorded, hisab complete")}>
             Cheque given — final approve
           </button>
         )}
-        {h && status !== "Draft" && status !== "Completed" && (
+        {h && status !== "Draft" && status !== "Completed" && isAdmin() && (
           <button type="button" className="mm-mini" disabled={busy}
             title="Send it back to Draft so the rates can be corrected"
             onClick={() => void run(() => reopen({ name: h.name }), "Reopened")}>

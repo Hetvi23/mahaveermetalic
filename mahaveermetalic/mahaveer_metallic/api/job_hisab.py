@@ -17,8 +17,9 @@ by role AND by the status before it, so the chain cannot be entered halfway or r
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
-ACCOUNTS_ROLES = ("MM Accounts", "MM Admin", "System Manager")
+ACCOUNTS_ROLES = ("MM Accountant", "MM Admin", "System Manager")
 ADMIN_ROLES = ("MM Admin", "System Manager")
 
 
@@ -56,6 +57,8 @@ def save_hisab(job_out, rate_out, rate_in, posting_date=None, remarks=None):
 	"""
 	_require(ACCOUNTS_ROLES, _("form a hisab"))
 	name = frappe.db.get_value("MM Job Hisab", {"job_out": job_out}, "name")
+	if name:
+		require_admin(_("re-rate a saved hisab"))
 	doc = _hisab(name) if name else frappe.new_doc("MM Job Hisab")
 	if doc.get("status") and doc.status != "Draft":
 		frappe.throw(_("This hisab is already {0} — rates can only be changed while it is a Draft.").format(doc.status))

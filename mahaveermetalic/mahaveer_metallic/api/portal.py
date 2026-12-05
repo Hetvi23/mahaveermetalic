@@ -47,8 +47,8 @@ JOB_TYPES = ("Job Out", "Job In", "Job Challan")
 #: (or a curious finger) filling the office's approval list, not a business limit.
 MAX_OPEN_REQUESTS = 25
 
-#: Staff who may flag an order urgent.
-URGENT_ROLES = {"System Manager", "MM Admin", "MM Operations", "MM Sales Team"}
+#: Staff who may flag an order urgent — a change to a saved order, so Admin's alone.
+URGENT_ROLES = {"System Manager", "MM Admin"}
 
 
 def _loads(value, default):
@@ -119,7 +119,7 @@ def me():
 	elif kind == "staff":
 		roles = set(frappe.get_roles(user))
 		out["is_admin"] = is_admin(user)
-		out["is_accounts"] = bool(roles & {"MM Accounts", "MM Admin", "System Manager"})
+		out["is_accounts"] = bool(roles & {"MM Accountant", "MM Admin", "System Manager"})
 		out["can_mark_urgent"] = bool(roles & URGENT_ROLES) or user == "Administrator"
 	return out
 
@@ -1004,6 +1004,7 @@ def save_follow_up(note, follow_up_date, name=None, party=None, supplier=None, s
 		"supplier": supplier or None, "sales_order": sales_order or None,
 	}
 	if name:
+		require_admin(_("change a saved follow-up"))
 		doc = frappe.get_doc("MM Follow Up", name)
 		if doc.status != "Open":
 			frappe.throw(_("This follow-up is already done."))

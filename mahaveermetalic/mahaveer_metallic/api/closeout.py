@@ -15,6 +15,7 @@ Everything closed lands on the close-out stack, where it can be reverted.
 
 import frappe
 from frappe import _
+from mahaveermetalic.mahaveer_metallic.app_access import require_admin
 
 from mahaveermetalic.mahaveer_metallic.doctype.mm_settings.mm_settings import (
 	auto_close_enabled,
@@ -77,6 +78,7 @@ def _set_closed(doctype, name, mode, leftover=None):
 @frappe.whitelist()
 def force_close(doctype, name, reason=None):
 	"""Close a cutting/production by hand, regardless of leftover or incoming stock."""
+	require_admin(_("force-close what is left"))
 	_assert_closable(doctype)
 	if not frappe.db.exists(doctype, name):
 		frappe.throw(_("{0} {1} not found.").format(doctype, name))
@@ -106,6 +108,7 @@ def force_close(doctype, name, reason=None):
 @frappe.whitelist()
 def reopen(doctype, name):
 	"""Revert a close-out from the stack — the record becomes available again."""
+	require_admin(_("reopen a closed entry"))
 	_assert_closable(doctype)
 	if not frappe.db.exists(doctype, name):
 		frappe.throw(_("{0} {1} not found.").format(doctype, name))
