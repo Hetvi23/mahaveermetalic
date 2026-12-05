@@ -376,3 +376,7 @@ button.pt-stat:hover { border-color: var(--mm-blue-border); }
 @media (max-height: 720px) {
   .pt-submit-bar { position: static; box-shadow: var(--mm-shadow); }
 }
+
+/* The tab row scrolls sideways: it faded out at the edge with no hint, reading as cut off
+   ("Purchase pendin"). The last 28px fade, which says "more this way". */
+.pt-chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }

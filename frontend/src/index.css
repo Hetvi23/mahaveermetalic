@@ -3905,3 +3905,68 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   background: var(--mm-accent); color: #fff; font-weight: 700; cursor: pointer;
 }
 .mm-sheet-hint { margin: 0.75rem 0 0; text-align: center; font-size: 0.85rem; color: var(--mm-text-sec); }
+
+/* ══ PHONE POLISH (Hetvi, 2026-12-06: the PWA's "UI should be top notch and user
+   friendly"). Every rule here answers something seen on a 390px screen. ══ */
+
+/* The tab bar follows the theme. It was hard-coded white: a bright slab under every dark
+   screen, the one thing on the phone that did not change with the theme toggle. */
+.mm-tabbar { background: color-mix(in srgb, var(--mm-card) 94%, transparent); }
+
+/* A checkbox field is the box and its words on one line. .mm-field stacks and centres its
+   children, so "Is Job Work?" and "Purchase in fixed lots" sat under a lone box mid-row. */
+.mm-field.mm-field-inline { flex-direction: row; align-items: center; }
+
+/* Masters on a narrow screen: one column that is allowed to shrink. A plain `1fr` grew to
+   the record list's widest row and pushed the form 240px off the right edge. */
+@media (max-width: 920px) {
+  .mm-ws-grid { grid-template-columns: minmax(0, 1fr); }
+  .mm-ws-grid > * { min-width: 0; }
+}
+
+/* Dark mode's main button: #1d222a on a #161c26 card was a button you had to look for.
+   Amber, the same as Search on Home. */
+:root[data-theme="dark"] .mm-btn-primary { background: var(--mm-accent); color: #1a1206; }
+:root[data-theme="dark"] .mm-btn-primary:hover { background: var(--mm-accent-fg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mm-btn-primary { background: var(--mm-accent); color: #1a1206; }
+  :root:not([data-theme="light"]) .mm-btn-primary:hover { background: var(--mm-accent-fg); }
+}
+
+/* "Filters" only shows on a phone (components/ReportFilters). */
+.mm-rf-toggle { display: none; }
+
+@media (max-width: 640px) {
+  /* Explanations under a title stop at two lines, so the screen starts on screen. */
+  .mm-page-sub {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* Made for a finger: the small buttons were 26px tall. */
+  .mm-mini { min-height: 34px; padding-left: 0.65rem; padding-right: 0.65rem; }
+  .mm-icon-btn { min-width: 36px; min-height: 36px; }
+
+  /* REPORT FILTERS FOLD AWAY. Seven stacked fields filled the first screen of every
+     report before a single row of data; Filter / Print / CSV stay in reach. */
+  .mm-rf-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.45rem 0.8rem; border-radius: 999px; cursor: pointer; font-weight: 650; font-size: 0.85rem;
+    border: 1px solid var(--mm-border); background: var(--mm-surface2); color: var(--mm-text);
+  }
+  .mm-rf:not(.mm-rf-open) .mm-rf-fields, .mm-rf:not(.mm-rf-open) .mm-rf-note { display: none; }
+  /* "Filters" and Filter / Reset / Print / CSV share one row that wraps, not three. */
+  .mm-rf { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .mm-rf-fields, .mm-rf-note { order: 3; flex-basis: 100%; }
+  .mm-rf-actions { flex: 1 1 auto; gap: 0.4rem; }
+  .mm-rf-spacer { display: none; }
+  /* Two to a row when open — From and To side by side; pickers keep the full width. */
+  .mm-rf-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mm-rf-field:has(.mm-link-wrap), .mm-rf-field-wide { grid-column: 1 / -1; }
+
+  /* TABLES: the first column stays put while the rest swipe sideways. Only two columns
+     fitted, with nothing to say there were more; now the row keeps its name in view. */
+  .mm-table-scroll :where(.mm-table) :where(th, td):first-child {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--mm-card); box-shadow: 1px 0 0 var(--mm-border);
+  }
+  .mm-table-scroll :where(.mm-table) :where(thead th):first-child { z-index: 2; background: var(--mm-surface2); }
+}

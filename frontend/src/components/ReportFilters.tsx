@@ -1,5 +1,5 @@
-import { type KeyboardEvent, type ReactNode } from "react";
-import { Download, Printer, RotateCcw, Search } from "lucide-react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { Download, Printer, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 
 /**
  * The filter bar every report shares.
@@ -37,8 +37,14 @@ export function ReportFilters({ children, onApply, onReset, onPrint, onExport, e
   /** A line under the controls — what the report counts, or what it deliberately leaves out. */
   note?: ReactNode;
 }) {
+  // On a phone the fields fold away behind "Filters" (index.css): seven stacked fields
+  // filled the first screen of every report before any data.
+  const [open, setOpen] = useState(false);
   return (
-    <section className="mm-card mm-card-pad mm-no-print mm-rf">
+    <section className={`mm-card mm-card-pad mm-no-print mm-rf${open ? " mm-rf-open" : ""}`}>
+      <button type="button" className="mm-rf-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <SlidersHorizontal size={15} /> {open ? "Hide filters" : "Filters"}
+      </button>
       <div className="mm-rf-fields" onKeyDown={applyOnEnter(onApply)}>{children}</div>
       <div className="mm-rf-actions">
         {onApply && (
