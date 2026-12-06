@@ -13,6 +13,7 @@ import { extractErrorMessage } from "@/utils/frappeError";
 import { ADMIN_ONLY, isAdmin } from "@/utils/roles";
 import { DocFields, buildPayload, validatePayload, emptyChildRow } from "./DocFormPage";
 import type { ChildRow } from "@/components/ChildTableEditor";
+import CustomerLoginPanel from "@/components/CustomerLoginPanel";
 
 function blankValues(meta: DocRegistryEntry): Record<string, unknown> {
   const init: Record<string, unknown> = {};
@@ -196,6 +197,10 @@ export default function MasterWorkspace({ meta }: { meta: DocRegistryEntry }) {
             )}
             {flash && <span className="mm-ws-flash">{flash}</span>}
           </div>
+
+          {meta.slug === "party" && selected && (
+            <CustomerLoginPanel party={selected} partyName={String(values.party_name || selected)} />
+          )}
         </section>
 
         {/* RIGHT — live list */}

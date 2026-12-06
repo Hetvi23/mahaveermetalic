@@ -3970,3 +3970,29 @@ h1, h2, h3 { letter-spacing: -0.015em; }
   }
   .mm-table-scroll :where(.mm-table) :where(thead th):first-child { z-index: 2; background: var(--mm-surface2); }
 }
+
+/* Party screen: the customer's app login (CustomerLoginPanel). */
+.mm-cl {
+  margin-top: 1rem; padding: 0.85rem 0.95rem; border-radius: var(--mm-radius-sm);
+  border: 1px solid var(--mm-hairline); background: var(--mm-bg);
+}
+.mm-cl-head { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; color: var(--mm-text-sec); }
+.mm-cl-head h3 { margin: 0; font-size: 0.88rem; font-weight: 650; color: var(--mm-text); flex: 1 1 auto; }
+.mm-cl-line { margin: 0 0 0.6rem; font-size: 0.82rem; line-height: 1.45; }
+.mm-cl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem 1rem; margin: 0 0 0.75rem; }
+.mm-cl-facts dt { font-size: 0.72rem; color: var(--mm-text-sec); margin: 0; }
+.mm-cl-facts dd { margin: 0.1rem 0 0; font-size: 0.88rem; font-weight: 600; color: var(--mm-text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.mm-cl-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.mm-cl-actions > button { white-space: nowrap; }
+.mm-cl-form { display: grid; gap: 0.6rem; }
+.mm-cl-pwd { display: flex; gap: 0.4rem; align-items: center; }
+.mm-cl-pwd .mm-input { flex: 1 1 auto; min-width: 0; }
+.mm-cl-hint { display: block; margin: 0.45rem 0 0; font-size: 0.74rem; color: var(--mm-text-sec); line-height: 1.4; }
+.mm-cl-form .mm-cl-hint { margin-top: 0.25rem; }
+
+/* Sign-in: the first screen a customer sees. */
+.mm-login-mark { display: block; border-radius: 12px; margin: 0 0 1rem; }
+.mm-login-card > .mm-muted { margin: 0 0 1.25rem; line-height: 1.45; }
+.mm-login-form { display: grid; gap: 0.85rem; }
+.mm-login-form .mm-input { min-height: 44px; font-size: 16px; }
+.mm-login-submit { width: 100%; min-height: 46px; margin-top: 0.35rem; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }

@@ -28,3 +28,4 @@ mahaveermetalic.patches.order_box_weight
 mahaveermetalic.patches.customer_app
 mahaveermetalic.patches.drop_job_challan_bobbin_rows
 mahaveermetalic.patches.staff_roles_after_sync
+mahaveermetalic.patches.customer_mobile_login

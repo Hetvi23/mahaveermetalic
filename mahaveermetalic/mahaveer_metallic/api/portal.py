@@ -284,7 +284,9 @@ def customer_home():
 	return {
 		"kpis": {
 			"open_orders": sum(1 for o in live if o.stage not in ("Delivered",)),
-			"pending_weight": round(sum(flt(o.pending_weight) for o in live if o.approval == "Accepted"), 3),
+			# Everything still owed, requests included: a customer who has just ordered 25 kg
+			# reads "0 kg still to deliver" as the order having been lost.
+			"pending_weight": active,
 			"requested": sum(1 for o in orders if o.approval == "New"),
 			"delivered_today": 0,
 		},

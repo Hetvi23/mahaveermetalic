@@ -132,9 +132,9 @@ export const DOC_REGISTRY: DocRegistryEntry[] = [
 				id: "app",
 				title: "Customer app",
 				description:
-					"Link a login so this customer can see orders, deliveries and bobbins and place orders from their phone. " +
-					"When open orders fall below the minimum, the customer and the admins get a reminder.",
-				fieldnames: ["user", "min_order_threshold_kg"],
+					"When this customer's open orders fall below the minimum, they and the admins get a reminder. " +
+					"Their app login is set up below, once the customer is saved.",
+				fieldnames: ["min_order_threshold_kg"],
 			},
 		],
 		listColumns: [
@@ -157,7 +157,8 @@ export const DOC_REGISTRY: DocRegistryEntry[] = [
 			{ fieldname: "poc_number", label: "POC Number", fieldtype: "Data" },
 			{ fieldname: "reference", label: "Reference", fieldtype: "Data" },
 			{ fieldname: "reference_number", label: "Reference Number", fieldtype: "Data" },
-			{ fieldname: "user", label: "Login User", fieldtype: "Link", options: "User" },
+			// No "user" field: the login is the CustomerLoginPanel's, through its own endpoint, so a
+			// "Save changes" made with the form open can never unlink a login given meanwhile.
 			{ fieldname: "min_order_threshold_kg", label: "Minimum Order Threshold (Kg)", fieldtype: "Float" },
 		],
 		childTables: [
