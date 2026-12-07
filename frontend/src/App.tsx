@@ -5,6 +5,7 @@ import AppNav from "./components/AppNav";
 import AppUpdateBanner from "./components/AppUpdateBanner";
 import { registerServiceWorker, resyncPush } from "./portal/pwa";
 import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import DocFormPage from "./pages/DocFormPage";
 import DocListPage from "./pages/DocListPage";
 import CuttingWorklist from "./pages/CuttingWorklist";
@@ -165,6 +166,7 @@ export default function App() {
           <Route path="/s/*" element={<ExternalApp kind="supplier" />} />
           <Route element={<AuthedShell />}>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/dashboard" element={<AdminDashboard />} />
             <Route path="/admin" element={<AdminApp />} />
             <Route path="/alerts" element={<div className="pt-staff-page"><Notifications /></div>} />
             {/* Cutting + Orders use custom full-width screens instead of the generic list. */}

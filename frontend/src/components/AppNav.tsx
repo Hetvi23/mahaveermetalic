@@ -39,6 +39,7 @@ import {
   Sun,
   Moon,
   CalendarCheck,
+  LayoutDashboard,
   type LucideIcon,
   History,
 } from "lucide-react";
@@ -295,6 +296,7 @@ export default function AppNav() {
         <nav className="mm-rail-nav">
           {/* No "Home" for suppliers — their group below IS their only destination. */}
           {!supplier && <RailLink item={{ label: "Home", icon: Home, to: "/" }} pathname={loc.pathname} />}
+          {!supplier && <RailLink item={{ label: "Admin Dashboard", icon: LayoutDashboard, to: "/dashboard" }} pathname={loc.pathname} />}
           {!supplier && <RailLink item={{ label: "Today", icon: CalendarCheck, to: "/admin" }} pathname={loc.pathname} />}
           {!supplier && <RailLink item={{ label: "Notifications", icon: Bell, to: "/alerts" }} pathname={loc.pathname} />}
           {(supplier
@@ -386,6 +388,11 @@ export default function AppNav() {
               </button>
             </div>
             <div className="mm-sheet-body">
+              {/* Not a bottom tab (five is all a phone width holds), so it heads the sheet. */}
+              <Link to="/dashboard" className="mm-sheet-item mm-sheet-item-wide">
+                <LayoutDashboard size={22} strokeWidth={1.7} />
+                <span>Admin Dashboard</span>
+              </Link>
               {SECTIONS.map((sec) => (
                 <div key={sec.key} className={`mm-sheet-group ${sec.key === "soon" ? "mm-group-soon" : ""}`}>
                   <div className="mm-sheet-group-label">{sec.label}</div>
