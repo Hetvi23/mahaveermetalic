@@ -127,9 +127,14 @@ def _bobbins_not_back():
 	"""Parties holding our bobbins (or boxes) that went out 10 or more days ago.
 
 	The ledger does not tie a return to the challan it answers, so returns are matched to
-	the oldest bobbins out first, per party and bobbin. Whatever is left unmatched and is
-	10+ days old is still to be picked up. A party's own bobbins (Bobbin Master owner =
-	that party) are theirs to keep and never counted.
+	the oldest bobbins out first, per party. Whatever is left unmatched and is 10+ days old
+	is still to be picked up. A party's own bobbins (Bobbin Master owner = that party) are
+	theirs to keep and never counted.
+
+	Matched across all bobbin types, not per type: challans send bobbins out under one type
+	(often the plain "MM") and the return gets booked under another ("MM SMALL 12000 MTR"),
+	so per type a party that brought back more than it took still showed thousands out.
+	Pooled, the total still out is the party's closing on the Bobbin Report.
 	"""
 	cutoff = getdate(add_days(nowdate(), -BOBBIN_RETURN_DAYS))
 	today = getdate(nowdate())
@@ -148,7 +153,7 @@ def _bobbins_not_back():
 	)
 	books = {}
 	for e in entries:
-		b = books.setdefault((e.party, e.bobbin or ""), {"outs": [], "box_outs": [], "in": 0.0, "box_in": 0.0})
+		b = books.setdefault(e.party, {"outs": [], "box_outs": [], "in": 0.0, "box_in": 0.0})
 		if flt(e.out_qty) > 0:
 			b["outs"].append([getdate(e.posting_date), flt(e.out_qty), e])
 		if flt(e.box_out) > 0:
@@ -166,26 +171,27 @@ def _bobbins_not_back():
 		return left
 
 	parties = {}
-	for (party, bobbin), b in books.items():
+	for party, b in books.items():
 		pcs = still_out(b["outs"], b["in"])
 		boxes = still_out(b["box_outs"], b["box_in"])
 		late_pcs = [x for x in pcs if x[0] <= cutoff]
 		late_box = [x for x in boxes if x[0] <= cutoff]
 		if not late_pcs and not late_box:
 			continue
-		p = parties.setdefault(party, {"party": party, "pcs": 0.0, "box": 0.0, "all_pcs": 0.0,
-			"oldest": None, "bobbins": [], "vouchers": {}})
-		p["pcs"] += sum(x[1] for x in late_pcs)
-		p["box"] += sum(x[1] for x in late_box)
-		p["all_pcs"] += sum(x[1] for x in pcs)
+		p = {"party": party, "pcs": sum(x[1] for x in late_pcs), "box": sum(x[1] for x in late_box),
+			"all_pcs": sum(x[1] for x in pcs), "oldest": None, "vouchers": {}}
+		# What is still out, by the bobbin type it went out as.
+		kinds = {}
+		for day, qty, e in late_pcs:
+			kinds.setdefault(e.bobbin or "", [0.0, 0.0])[0] += qty
+		for day, qty, e in late_box:
+			kinds.setdefault(e.bobbin or "", [0.0, 0.0])[1] += qty
+		p["bobbins"] = [{"bobbin": k or "—", "pcs": round(v[0], 3), "box": round(v[1], 3)}
+			for k, v in kinds.items()]
 		for day, qty, e in late_pcs + late_box:
 			p["oldest"] = day if not p["oldest"] or day < p["oldest"] else p["oldest"]
 			p["vouchers"].setdefault((e.voucher_type, e.voucher_no), day)
-		p["bobbins"].append({
-			"bobbin": bobbin or "—",
-			"pcs": round(sum(x[1] for x in late_pcs), 3),
-			"box": round(sum(x[1] for x in late_box), 3),
-		})
+		parties[party] = p
 
 	# Show the challan number a person would recognise, not the internal ID: a challan's own
 	# number, the paper number on a Bobbin In / Out entry (its ID is a hash), or "Opening".
